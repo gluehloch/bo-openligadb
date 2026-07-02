@@ -205,7 +205,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                         LOG.warn(
                                 "Found a match with the same openligadb id=[{}] but different teams. This is not allowed. Please check the data in openligadb.",
                                 match.getMatchID());
-                        
+
                         // TODO ACHTUNG: Wenn sich die Mannschaften geändert haben, wird das hier nich aktualisiert!!!
                     }
                 }
@@ -356,9 +356,9 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         } else if (matchUnderWork.getOpenligaid() != match.getMatchID().longValue()) {
             String error = String.format(
                     "Openligadb matchId=[%d] and stored matchId of betoffice game [%d] are different. %s : %s",
-                    match.getMatchID(), 
-                    matchUnderWork.getOpenligaid(), 
-                    matchUnderWork.getHomeTeam().getName(), 
+                    match.getMatchID(),
+                    matchUnderWork.getOpenligaid(),
+                    matchUnderWork.getHomeTeam().getName(),
                     matchUnderWork.getGuestTeam().getName());
             LOG.info(error);
             matchUnderWork.setOpenligaid(Long.valueOf(match.getMatchID()));
@@ -374,6 +374,9 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         Game newMatch = openligadbToBetofficeBuilder.buildGame(match, boHomeTeam, boGuestTeam);
         newMatch.setGroup(bundesliga);
         newMatch.setOpenligaid(Long.valueOf(match.getMatchID()));
+        GroupTypeEnum type = roundUnderWork.getGroup().getGroupType().getType();
+        newMatch.setKo(type.isKnockout());
+
         matchDao.persist(newMatch);
         roundUnderWork.addGame(newMatch);
         openligadbToBetofficeBuilder.updateGameResult(newMatch, match);
@@ -421,10 +424,11 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         Optional<Team> unknownTeam = teamDao.findByName(Team.NOCH_NICHT_VERFUEGBAR);
         if (unknownTeam.isPresent()) {
             Team t = unknownTeam.get();
-            LOG.info(String.format("Currently the match team is not known. So we take as replacement [%s].", t.getName()));
+            LOG.info(String.format("Currently the match team is not known. So we take as replacement [%s].",
+                    t.getName()));
             return t;
         }
-        
+
         throw new IllegalArgumentException(
                 String.format("Unable to find team [%s] with openligadb id [%d]", teamName, openligaTeamId));
     }
