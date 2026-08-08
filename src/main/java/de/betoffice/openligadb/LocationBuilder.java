@@ -24,10 +24,10 @@
 package de.betoffice.openligadb;
 
 import de.betoffice.openligadb.json.OLDBMatch;
-import de.betoffice.storage.season.entity.Location;
+import de.betoffice.storage.season.entity.LocationEntity;
 
 /**
- * Builds a betoffice {@link Location}.
+ * Builds a betoffice {@link LocationEntity}.
  *
  * @author winkler
  */
@@ -39,8 +39,8 @@ public class LocationBuilder {
      * @param  match An openligadb match
      * @return       a betoffice location
      */
-    public static Location build(OLDBMatch match) {
-        Location boLocation = new Location();
+    public static LocationEntity build(OLDBMatch match) {
+        LocationEntity boLocation = new LocationEntity();
         boLocation.setOpenligaid(Long.valueOf(match.getLocation().getLocationID()));
         boLocation.setCity(match.getLocation().getLocationCity());
         boLocation.setName(match.getLocation().getLocationStadium());
