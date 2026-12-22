@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
 import de.betoffice.openligadb.json.OLDBGoal;
 import de.betoffice.openligadb.json.OLDBMatch;
 import de.betoffice.storage.season.PlayerDao;
-import de.betoffice.storage.season.entity.Player;
+import de.betoffice.storage.season.entity.PlayerEntity;
 import de.betoffice.util.LoggerFactory;
 
 /**
@@ -83,7 +83,7 @@ public class PlayerSynchronize {
                                 + " name=[{}]",
                         goal.getGoalGetterID(), goal.getGoalGetterName());
 
-                Player player = new Player();
+                PlayerEntity player = new PlayerEntity();
                 player.setName("TODO: Find my name!");
                 player.setVorname("John");
                 player.setOpenligaid(Long.valueOf(goal.getGoalGetterID()));
@@ -91,11 +91,11 @@ public class PlayerSynchronize {
 
             } else {
 
-                Optional<Player> player = playerDao.findByOpenligaid(goal.getGoalGetterID());
+                Optional<PlayerEntity> player = playerDao.findByOpenligaid(goal.getGoalGetterID());
 
                 if (!player.isPresent()) {
 
-                    Player newPlayer = PlayerBuilder.build(goal);
+                    PlayerEntity newPlayer = PlayerBuilder.build(goal);
                     playerDao.update(newPlayer);
 
                 } else if (!isEqual(player.get(), goal)) {
@@ -112,7 +112,7 @@ public class PlayerSynchronize {
         }
     }
 
-    private boolean isEqual(Player boPlayer, OLDBGoal goal) {
+    private boolean isEqual(PlayerEntity boPlayer, OLDBGoal goal) {
         return StringUtils.equalsIgnoreCase(boPlayer.getName(), StringUtils.trimToEmpty(goal.getGoalGetterName()));
     }
 

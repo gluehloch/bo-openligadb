@@ -45,16 +45,16 @@ import de.betoffice.storage.season.PlayerDao;
 import de.betoffice.storage.season.RoundDao;
 import de.betoffice.storage.season.SeasonDao;
 import de.betoffice.storage.season.SeasonType;
-import de.betoffice.storage.season.entity.Game;
-import de.betoffice.storage.season.entity.GameList;
-import de.betoffice.storage.season.entity.Goal;
-import de.betoffice.storage.season.entity.Group;
-import de.betoffice.storage.season.entity.Location;
-import de.betoffice.storage.season.entity.Player;
-import de.betoffice.storage.season.entity.Season;
+import de.betoffice.storage.season.entity.GameEntity;
+import de.betoffice.storage.season.entity.GameListEntity;
+import de.betoffice.storage.season.entity.GoalEntity;
+import de.betoffice.storage.season.entity.GroupEntity;
+import de.betoffice.storage.season.entity.LocationEntity;
+import de.betoffice.storage.season.entity.PlayerEntity;
+import de.betoffice.storage.season.entity.SeasonEntity;
 import de.betoffice.storage.team.TeamAliasDao;
 import de.betoffice.storage.team.TeamDao;
-import de.betoffice.storage.team.entity.Team;
+import de.betoffice.storage.team.entity.TeamEntity;
 import de.betoffice.storage.time.DateTimeProvider;
 import de.betoffice.util.LoggerFactory;
 
@@ -130,16 +130,16 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
             throw new IllegalArgumentException(error);
         }
 
-        Season season = seasonDao.findById(seasonId);
+        SeasonEntity season = seasonDao.findById(seasonId);
         if (season == null) {
             String error = String.format("No season defined for id=[%s]", seasonId);
             LOG.error(error);
             throw new IllegalArgumentException(error);
         }
 
-        Optional<GameList> roundAtIndex = roundDao.findRound(season, roundIndex);
+        Optional<GameListEntity> roundAtIndex = roundDao.findRound(season, roundIndex);
 
-        GameList roundUnderWork = roundAtIndex.isPresent()
+        GameListEntity roundUnderWork = roundAtIndex.isPresent()
                 ? roundAtIndex.get()
                 : createRound(season, season.getGroups().stream().findFirst().orElseThrow());
 
@@ -173,8 +173,8 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
             playerSynchronize.sync(oldbMatches);
 
             for (OLDBMatch match : oldbMatches) {
-                Team boHomeTeam = findBoTeam(match.getTeam1().getTeamId(), match.getTeam1().getTeamName());
-                Team boGuestTeam = findBoTeam(match.getTeam2().getTeamId(), match.getTeam2().getTeamName());
+                TeamEntity boHomeTeam = findBoTeam(match.getTeam1().getTeamId(), match.getTeam1().getTeamName());
+                TeamEntity boGuestTeam = findBoTeam(match.getTeam2().getTeamId(), match.getTeam2().getTeamName());
 
                 // Logo aus OpenLigaDB nur übernehmen, wenn wir nicht bereits eins vergeben haben!
                 // Das gleiche für shortName und xshortName.
@@ -198,7 +198,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                     boGuestTeam.setXshortName(match.getTeam2().getShortName());
                 }
 
-                Optional<Game> boMatch = matchDao.find(roundUnderWork, boHomeTeam, boGuestTeam);
+                Optional<GameEntity> boMatch = matchDao.find(roundUnderWork, boHomeTeam, boGuestTeam);
                 if (boMatch.isEmpty()) {
                     boMatch = matchDao.findByOpenligadbId(match.getMatchID());
                     if (boMatch.isPresent()) {
@@ -210,7 +210,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                     }
                 }
 
-                Game matchUnderWork = boMatch
+                GameEntity matchUnderWork = boMatch
                         .map(m -> updateMatch(match, m))
                         .orElseGet(() -> {
                             final var groupx = findGroup(season, roundUnderWork, boHomeTeam, boGuestTeam);
@@ -223,16 +223,16 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                         });
 
                 if (match.getLocation() != null) {
-                    Optional<Location> boLocation = locationDao.findByOpenligaid(match.getLocation().getLocationID());
+                    Optional<LocationEntity> boLocation = locationDao.findByOpenligaid(match.getLocation().getLocationID());
 
                     if (boLocation.isPresent()) {
                         matchUnderWork.setLocation(boLocation.get());
                     } else {
-                        Location unknwonLocation = locationDao.findById(Location.UNKNOWN_LOCATION_ID);
+                        LocationEntity unknwonLocation = locationDao.findById(LocationEntity.UNKNOWN_LOCATION_ID);
                         matchUnderWork.setLocation(unknwonLocation);
                     }
                 } else {
-                    Location unknwonLocation = locationDao.findById(Location.UNKNOWN_LOCATION_ID);
+                    LocationEntity unknwonLocation = locationDao.findById(LocationEntity.UNKNOWN_LOCATION_ID);
                     matchUnderWork.setLocation(unknwonLocation);
                 }
 
@@ -247,8 +247,8 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                 }
 
                 for (OLDBGoal goal : match.getGoals()) {
-                    Optional<Goal> boGoal = goalDao.findByOpenligaid(goal.getGoalID());
-                    Optional<Player> boPlayer = playerDao.findByOpenligaid(goal.getGoalGetterID());
+                    Optional<GoalEntity> boGoal = goalDao.findByOpenligaid(goal.getGoalID());
+                    Optional<PlayerEntity> boPlayer = playerDao.findByOpenligaid(goal.getGoalGetterID());
 
                     if (boPlayer.isEmpty()) {
                         LOG.warn(MARKER,
@@ -259,7 +259,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                                         + ":"
                                         + match.getTeam2().getShortName());
                     } else {
-                        Goal goalUnderWork = null;
+                        GoalEntity goalUnderWork = null;
                         if (boGoal.isPresent()) {
                             goalUnderWork = GoalBuilder.update(goal, boGoal.get());
                             goalUnderWork.setPlayer(boPlayer.get());
@@ -296,7 +296,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         roundDao.update(roundUnderWork);
     }
 
-    public Group findGroup(Season season, GameList round, Team homeTeam, Team guestTeam) {
+    public GroupEntity findGroup(SeasonEntity season, GameListEntity round, TeamEntity homeTeam, TeamEntity guestTeam) {
         //
         // --------------------------------------------------------------------
         // TODO This works only with a single group per season.
@@ -309,7 +309,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         // https://www.openligadb.de/api/getmatchdata/uefa-em-2020/2020/1
         // Liefert eine Liste mit allen Spielen der Vorrunde.
         //
-        Group someGroup = null;
+        GroupEntity someGroup = null;
 
         switch (season.getMode()) {
         case SeasonType.LEAGUE:
@@ -320,8 +320,8 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         case SeasonType.WC:
             if (round.getGroup().getGroupType().getType().equals(GroupTypeEnum.PRELIMINARY_ROUND)) {
                 // Vorrunde
-                final Set<Group> groups = season.getGroups();
-                for (Group group : groups) {
+                final Set<GroupEntity> groups = season.getGroups();
+                for (GroupEntity group : groups) {
                     boolean homeTeamFound = group.getTeams().stream().anyMatch(t -> t.getId() == homeTeam.getId());
                     boolean guestTeamFound = group.getTeams().stream().anyMatch(t -> t.getId() == guestTeam.getId());
                     if (homeTeamFound && guestTeamFound) {
@@ -341,7 +341,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         return someGroup;
     }
 
-    private String toErrorMessage(int roundIndex, Season season) {
+    private String toErrorMessage(int roundIndex, SeasonEntity season) {
         return String.format(
                 "Aborting the update process! "
                         + "No matches found for LeagueShortcut=[%s], LeagueSeason=[%s], groupOrderId=[%d]",
@@ -350,7 +350,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
                 roundIndex + 1);
     }
 
-    private Game updateMatch(OLDBMatch match, Game matchUnderWork) {
+    private GameEntity updateMatch(OLDBMatch match, GameEntity matchUnderWork) {
         if (matchUnderWork.getOpenligaid() == null) {
             matchUnderWork.setOpenligaid(Long.valueOf(match.getMatchID()));
         } else if (matchUnderWork.getOpenligaid() != match.getMatchID().longValue()) {
@@ -368,10 +368,10 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         return matchUnderWork;
     }
 
-    private Game createMatch(Group bundesliga, GameList roundUnderWork,
-            OLDBMatch match, Team boHomeTeam, Team boGuestTeam) {
+    private GameEntity createMatch(GroupEntity bundesliga, GameListEntity roundUnderWork,
+            OLDBMatch match, TeamEntity boHomeTeam, TeamEntity boGuestTeam) {
 
-        Game newMatch = openligadbToBetofficeBuilder.buildGame(match, boHomeTeam, boGuestTeam);
+        GameEntity newMatch = openligadbToBetofficeBuilder.buildGame(match, boHomeTeam, boGuestTeam);
         newMatch.setGroup(bundesliga);
         newMatch.setOpenligaid(Long.valueOf(match.getMatchID()));
         GroupTypeEnum type = roundUnderWork.getGroup().getGroupType().getType();
@@ -383,8 +383,8 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         return newMatch;
     }
 
-    private GameList createRound(Season season, Group group) {
-        GameList newRound = new GameList();
+    private GameListEntity createRound(SeasonEntity season, GroupEntity group) {
+        GameListEntity newRound = new GameListEntity();
         newRound.setGroup(group);
         newRound.setSeason(season);
         newRound.setDateTime(dateTimeProvider.currentDateTime()); // Placeholder. Will be set later...
@@ -393,8 +393,8 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
         return newRound;
     }
 
-    private Team findBoTeam(long openligaTeamId, String teamName) {
-        Optional<Team> team = teamDao.findByOpenligaid(openligaTeamId);
+    private TeamEntity findBoTeam(long openligaTeamId, String teamName) {
+        Optional<TeamEntity> team = teamDao.findByOpenligaid(openligaTeamId);
         if (team.isPresent()) {
             return team.get();
         }
@@ -405,7 +405,7 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
 
         team = teamDao.findByName(teamName);
         if (team.isPresent()) {
-            Team t = team.get();
+            TeamEntity t = team.get();
             t.setOpenligaid(openligaTeamId);
             LOG.info(String.format("Updated team [%s] with openligadb id [%d]", teamName, openligaTeamId));
             return t;
@@ -413,17 +413,17 @@ public class DefaultOpenligadbUpdateService implements OpenligadbUpdateService {
 
         LOG.warn(String.format("Unable to betoffice team with name [%s]", teamName));
 
-        Optional<Team> aliasTeam = teamAliasDao.findByAliasName(teamName);
+        Optional<TeamEntity> aliasTeam = teamAliasDao.findByAliasName(teamName);
         if (aliasTeam.isPresent()) {
-            Team t = aliasTeam.get();
+            TeamEntity t = aliasTeam.get();
             t.setOpenligaid(openligaTeamId);
             LOG.info(String.format("Updated team [%s] with openligadb id [%d]", teamName, openligaTeamId));
             return t;
         }
 
-        Optional<Team> unknownTeam = teamDao.findByName(Team.NOCH_NICHT_VERFUEGBAR);
+        Optional<TeamEntity> unknownTeam = teamDao.findByName(TeamEntity.NOCH_NICHT_VERFUEGBAR);
         if (unknownTeam.isPresent()) {
-            Team t = unknownTeam.get();
+            TeamEntity t = unknownTeam.get();
             LOG.info(String.format("Currently the match team is not known. So we take as replacement [%s].",
                     t.getName()));
             return t;

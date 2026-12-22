@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 
 import de.betoffice.openligadb.json.OLDBMatch;
 import de.betoffice.storage.season.LocationDao;
-import de.betoffice.storage.season.entity.Location;
+import de.betoffice.storage.season.entity.LocationEntity;
 import de.betoffice.util.LoggerFactory;
 
 /**
@@ -84,12 +84,12 @@ public class LocationSynchronize {
                     match.getLocation().getLocationStadium());
         } else {
 
-            Optional<Location> location = locationDao
+            Optional<LocationEntity> location = locationDao
                     .findByOpenligaid(match.getLocation().getLocationID());
 
             if (!location.isPresent()) {
 
-                Location matchLocation = LocationBuilder.build(match);
+                LocationEntity matchLocation = LocationBuilder.build(match);
                 locationDao.persist(matchLocation);
 
             } else if (!isEqual(location.get(), match)) {
@@ -106,7 +106,7 @@ public class LocationSynchronize {
         }
     }
 
-    private boolean isEqual(Location boLocation, OLDBMatch match) {
+    private boolean isEqual(LocationEntity boLocation, OLDBMatch match) {
         boolean name = StringUtils.equalsIgnoreCase(boLocation.getName(),
                 match.getLocation().getLocationStadium());
         boolean city = StringUtils.equalsIgnoreCase(boLocation.getCity(),

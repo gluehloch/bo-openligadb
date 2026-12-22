@@ -31,9 +31,9 @@ import org.springframework.stereotype.Component;
 
 import de.betoffice.openligadb.json.OLDBMatch;
 import de.betoffice.openligadb.json.OLDBMatchResult;
-import de.betoffice.storage.season.entity.Game;
+import de.betoffice.storage.season.entity.GameEntity;
 import de.betoffice.storage.season.entity.GameResult;
-import de.betoffice.storage.team.entity.Team;
+import de.betoffice.storage.team.entity.TeamEntity;
 
 /**
  * Creates from openligadb data a betoffice player.
@@ -50,8 +50,8 @@ public class OpenligadbToBetofficeBuilder {
         this.dateTimeService = dateTimeService;
     }
 
-    public Game buildGame(OLDBMatch match, Team boHomeTeam, Team boGuestTeam) {
-        Game boMatch = new Game();
+    public GameEntity buildGame(OLDBMatch match, TeamEntity boHomeTeam, TeamEntity boGuestTeam) {
+        GameEntity boMatch = new GameEntity();
 
         ZonedDateTime zdt = dateTimeService.toDate(match.getMatchDateTime());
 
@@ -62,7 +62,7 @@ public class OpenligadbToBetofficeBuilder {
         return boMatch;
     }
 
-    public Game updateGameDate(Game game, OLDBMatch match) {
+    public GameEntity updateGameDate(GameEntity game, OLDBMatch match) {
         game.setDateTime(dateTimeService.toDate(match.getMatchDateTime()));
         return game;
     }
@@ -74,7 +74,7 @@ public class OpenligadbToBetofficeBuilder {
      * @param  matchData The openligadb match
      * @return           The updated betoffice match
      */
-    public Game updateGameResult(Game game, OLDBMatch matchData) {
+    public GameEntity updateGameResult(GameEntity game, OLDBMatch matchData) {
         game.setPlayed(matchData.getMatchIsFinished());
 
         List<OLDBMatchResult> matchResults = matchData.getMatchResults();

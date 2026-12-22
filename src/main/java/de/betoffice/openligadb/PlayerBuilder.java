@@ -26,17 +26,17 @@ package de.betoffice.openligadb;
 import org.apache.commons.lang3.StringUtils;
 
 import de.betoffice.openligadb.json.OLDBGoal;
-import de.betoffice.storage.season.entity.Player;
+import de.betoffice.storage.season.entity.PlayerEntity;
 
 /**
- * Builds a betoffice {@link Player}.
+ * Builds a betoffice {@link PlayerEntity}.
  *
  * @author Andre Winkler
  */
 public class PlayerBuilder {
 
-    public static Player build(OLDBGoal goal) {
-        Player boPlayer = new Player();
+    public static PlayerEntity build(OLDBGoal goal) {
+        PlayerEntity boPlayer = new PlayerEntity();
         if (StringUtils.isEmpty(goal.getGoalGetterName())) {
             throw new IllegalArgumentException(
                     "GoalGetter name is empty: goalGetterId=["

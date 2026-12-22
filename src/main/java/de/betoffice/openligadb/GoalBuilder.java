@@ -26,17 +26,17 @@ package de.betoffice.openligadb;
 import de.betoffice.openligadb.json.OLDBGoal;
 import de.betoffice.storage.season.GoalType;
 import de.betoffice.storage.season.entity.GameResult;
-import de.betoffice.storage.season.entity.Goal;
+import de.betoffice.storage.season.entity.GoalEntity;
 
 /**
- * Builds a {@link Goal} from an openligadb goal.
+ * Builds a {@link GoalEntity} from an openligadb goal.
  *
  * @author Andre Winkler
  */
 public class GoalBuilder {
 
-    public static Goal build(OLDBGoal openligadbGoal) {
-        Goal boGoal = new Goal();
+    public static GoalEntity build(OLDBGoal openligadbGoal) {
+        GoalEntity boGoal = new GoalEntity();
         boGoal.setOpenligaid(Long.valueOf(openligadbGoal.getGoalID()));
         setMinuteOrDefault(openligadbGoal, boGoal);
         boGoal.setComment(openligadbGoal.getComment() == null ? null : openligadbGoal.getComment().toString());
@@ -54,7 +54,7 @@ public class GoalBuilder {
         return boGoal;
     }
 
-    public static Goal update(OLDBGoal openligadbGoal, Goal boGoal) {
+    public static GoalEntity update(OLDBGoal openligadbGoal, GoalEntity boGoal) {
     	setMinuteOrDefault(openligadbGoal, boGoal);
         boGoal.setComment(openligadbGoal.getComment() == null ? null : openligadbGoal.getComment().toString());
         boGoal.setResult(new GameResult(openligadbGoal.getScoreTeam1(), openligadbGoal.getScoreTeam2()));
@@ -62,7 +62,7 @@ public class GoalBuilder {
         return boGoal;
     }
 
-    private static void setMinuteOrDefault(OLDBGoal oldbGoal, Goal boGoal) {
+    private static void setMinuteOrDefault(OLDBGoal oldbGoal, GoalEntity boGoal) {
     	boGoal.setMinute(oldbGoal.getMatchMinute() == null ? -1 : oldbGoal.getMatchMinute());
     }
     
