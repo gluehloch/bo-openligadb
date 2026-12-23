@@ -6,6 +6,11 @@
     </properties>
     <body>
         <!-- Under development -->
+        <release version="betoffice-openligadb 3.3.2" date="2026-12-??" description="storage update">
+            <action dev="andrewinkler" type="update" date="2026-12-??">
+                storage update
+            </action>
+        </release>
 
         <!-- RELEASED -->
         <release version="betoffice-openligadb 3.3.1" date="2026-12-23" description="storage update">
